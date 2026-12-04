@@ -146,14 +146,14 @@ def process_payment():
         if not all([amount, phone_number, external_reference]):
             return jsonify({'success': False, 'error': 'All fields are required!'}), 400
         
+        if not amount.isascii() or not amount.isdecimal():
+            return jsonify({'success': False, 'error': 'Enter a whole number of shillings.'}), 400
         try:
-            amount = float(amount)
-            if amount <= 0:
-                return jsonify({'success': False, 'error': 'Amount must be positive!'}), 400
-            if amount < 1:
-                return jsonify({'success': False, 'error': 'Amount must be at least KES 1!'}), 400
+            amount = int(amount)
         except ValueError:
             return jsonify({'success': False, 'error': 'Invalid amount format!'}), 400
+        if amount < 1:
+            return jsonify({'success': False, 'error': 'Amount must be at least KES 1!'}), 400
         
         # Clean and validate phone number - Must be in 254XXXXXXXXX format
         phone_number = phone_number.replace(' ', '').replace('-', '').replace('+', '')
@@ -199,7 +199,7 @@ def process_payment():
         
         # Prepare payment data
         payment_data = {
-            'amount': int(amount),
+            'amount': amount,
             'phone_number': phone_number,
             'channel_id': os.getenv('PAYHERO_CHANNEL_ID'),
             'provider': 'm-pesa',
@@ -344,11 +344,11 @@ def callback():
             success = update_payment_status(reference, mapped_status, reason)
             
             if success:
-                print(f"✅ SUCCESS: Updated {reference} to {mapped_status}")
+                print(f"SUCCESS: Updated {reference} to {mapped_status}")
             else:
-                print(f"❌ FAILED: Could not update {reference}")
+                print(f"FAILED: Could not update {reference}")
         else:
-            print("⚠️  No reference found - cannot update database")
+            print("No reference found - cannot update database")
         
         # Log callback
         log_entry = {
@@ -370,7 +370,7 @@ def callback():
         }), 200
         
     except Exception as e:
-        print(f"❌ CALLBACK ERROR: {str(e)}")
+        print(f"CALLBACK ERROR: {str(e)}")
         import traceback
         traceback.print_exc()
         
