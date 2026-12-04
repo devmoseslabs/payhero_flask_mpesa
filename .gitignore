@@ -5,3 +5,5 @@ venv/
 .venv/
 __pycache__/
 *.py[cod]
+
+/callback_logs.json
