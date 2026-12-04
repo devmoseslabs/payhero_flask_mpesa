@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://payhero.co.ke/"><img src="docs/images/payhero.png" alt="PayHero Kenya" width="180"></a>
+</p>
+
 # M-Pesa checkout with Flask and PayHero
 
 A small Flask demo that sends an M-Pesa STK Push through PayHero. The customer enters an amount in Kenyan shillings, approves the prompt on their phone, and sees the payment result in the browser. [Live demo](https://payherodemo.moseskeraso.co.ke/)
@@ -101,4 +105,7 @@ The database path is fixed in `app.py` as `/tmp/transactions.db`. On Vercel, thi
 
 ## Contact and license
 
-[Contact DevMoses on WhatsApp](https://wa.me/254706850664) · [MIT License](LICENSE)
+<p>
+  <a href="https://wa.me/254706850664"><img alt="Chat with DevMoses on WhatsApp" src="https://img.shields.io/badge/WhatsApp-Chat_with_DevMoses-167748?style=flat-square&amp;logo=whatsapp&amp;logoColor=white"></a>
+  <a href="LICENSE"><img alt="Read the MIT License" src="https://img.shields.io/badge/License-MIT-334155?style=flat-square&amp;logo=opensourceinitiative&amp;logoColor=white"></a>
+</p>
