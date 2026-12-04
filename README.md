@@ -1,185 +1,45 @@
-# PayHero Flask M-Pesa Integration
+# M-Pesa checkout with Flask and PayHero
 
-A Flask application for integrating **PayHero M-Pesa STK Push** with callback handling, transaction storage, and reconciliation.
+A small Flask demo that sends an M-Pesa STK Push through PayHero. The customer enters an amount in Kenyan shillings, approves the prompt on their phone, and sees the payment result in the browser. [Live demo](https://payherodemo.moseskeraso.co.ke/)
 
----
+## Run locally
 
-## Features
+You'll need Python 3 with virtual environment support, PayHero API credentials, and a PayHero channel ID.
 
-- M-Pesa STK Push via PayHero API
-- Strict Kenyan phone number validation (2547XXXXXXXX / 2541XXXXXXXX)
-- SQLite database for transaction tracking
-- Reliable callback processing
-- Manual payment reconciliation endpoint
-- Callback logging for audits and debugging
-- Environment-based configuration
-
----
-
-## Project Structure
-
-```
-payhero_flask_mpesa/
-├── app.py
-├── requirements.txt
-├── README.md
-├── LICENSE
-├── .env
-└── templates/
-    └── index.html
-```
-
----
-
-## Requirements
-
-- Python 3.8+
-- PayHero API credentials
-- Internet access
-
----
-
-## Installation
-
-### Clone the repository
-```
+```bash
 git clone https://github.com/devmoseslabs/payhero_flask_mpesa.git
 cd payhero_flask_mpesa
-```
-
-### Create and activate virtual environment
-```
 python3 -m venv venv
 source venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
 ```
 
-### Install dependencies
-```
-pip install -r requirements.txt
-```
+Set these values in your local `.env` before starting Flask.
 
----
+| Variable | Value |
+| --- | --- |
+| `API_USERNAME` | PayHero API username |
+| `API_PASSWORD` | PayHero API password |
+| `PAYHERO_CHANNEL_ID` | Channel ID for receiving payments |
+| `CALLBACK_URL` | Public HTTPS URL ending in `/callback`. For local development, point a public tunnel at port 7000. |
+| `SECRET_KEY` | A random secret for Flask |
 
-## Environment Configuration
+Run `python app.py` and open [the local checkout](http://localhost:7000). This command starts Flask in debug mode for development.
 
-Create a `.env` file in the project root:
+## Payment flow
 
-```
-SECRET_KEY=dev_secret_key
-DATABASE=transactions.db
+1. Enter a whole amount of at least KES 1 and the nine digits after `+254`, starting with `7` or `1`. The form generates an editable eight-character payment reference.
+2. The checkout submits `amount`, `phone_number` (including `254`), and `external_reference` as form fields to `POST /pay`. Flask requests an STK Push from PayHero.
+3. Approve the prompt on your phone. PayHero sends the result to `/callback`, where Flask updates the transaction.
+4. The checkout polls `GET /reconcile/<reference>` using the external reference. It shows the result when the payment completes, fails, is cancelled, or times out.
 
-PAYHERO_BASE_URL=https://backend.payhero.co.ke/api/v2
-PAYHERO_CHANNEL_ID=your_channel_id
-PAYHERO_PROVIDER=m-pesa
+## Transaction storage
 
-API_USERNAME=your_payhero_api_username
-API_PASSWORD=your_payhero_api_password
+Flask creates its SQLite database at `/tmp/transactions.db`. On Vercel, this storage is temporary and local to each function instance. A later status check can return “Payment not found locally” if it reaches another instance.
 
-CALLBACK_URL=https://your_domain.com/callback
-```
+The app also attempts to write callback payloads to `callback_logs.json` in the working directory. Keep this file and your `.env` private because they can contain payment details and credentials, respectively.
 
-### Notes
-- `CALLBACK_URL` must be publicly accessible
-- Use Ngrok during development
-- Do not commit `.env` to GitHub
+## Contact and license
 
----
-
-## Running the Application
-
-```
-python app.py
-```
-
-The app runs on:
-
-```
-http://localhost:7000
-```
-
-On startup:
-- SQLite database is created automatically
-- Payments table is initialized
-
----
-
-## API Endpoints
-
-### `/`
-Displays the payment page.
-
-### `/pay` (POST)
-Initiates M-Pesa STK Push.
-
-Required fields:
-- amount (minimum 1 KES)
-- phone_number (2547XXXXXXXX)
-- external_reference (exactly 8 characters)
-
-### `/callback` (POST / GET)
-Handles PayHero payment callbacks and updates transaction status.
-
-### `/reconcile/<reference>` (GET)
-Re-checks payment status from PayHero and updates local records.
-
----
-
-## Payment Status Mapping
-
-| Result Code | Status     |
-|------------|------------|
-| 0          | completed  |
-| 1          | failed     |
-| 1031       | cancelled  |
-| 1032       | cancelled  |
-| 1037       | timeout    |
-| others     | failed     |
-
----
-
-## Database Schema
-
-**payments**
-
-| Column       | Description |
-|-------------|-------------|
-| phone       | Customer phone number |
-| amount      | Payment amount |
-| reference   | Unique reference |
-| status      | Payment state |
-| reason      | Status explanation |
-| timestamp   | Created time |
-| updated_at  | Last update |
-
----
-
-## Logs
-
-Callback logs are stored in:
-
-```
-callback_logs.json
-```
-
-- Last 1000 callbacks are retained
-- Useful for debugging and audits
-
----
-
-## Security Notes
-
-- Use HTTPS in production
-- Disable debug mode
-- Store secrets in environment variables only
-
----
-## Whatsapp
-<p align="center">
-  <a href="https://wa.me/254706850664?text=Hello%20there!" target="_blank">
-    <img src="https://img.shields.io/badge/WhatsApp-Chat_with_me-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp">
-  </a>
-</p>
-
-## License
-
-MIT License
+[Contact DevMoses on WhatsApp](https://wa.me/254706850664) · [MIT License](LICENSE)
